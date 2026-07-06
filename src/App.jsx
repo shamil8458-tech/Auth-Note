@@ -1,56 +1,73 @@
-import { useState, useEffect } from "react";
 
+
+import { useState, useEffect } from "react";
+import axios from "axios";
 import Addnote from "./components/Addnote";
 import Favnote from "./components/favnotes";
 import Notelist from "./components/notelist";
 import EditNote from "./components/editnote";
 
 function App() {
+  const [notes, setNotes] = useState([]);
+  const [selectedNote, setSelectedNote] = useState(null);
 
-  // Load notes from localStorage
-  const [notes, setNotes] = useState(() => {
-    const savedNotes =
-      localStorage.getItem("notes");
-
-    return savedNotes ? JSON.parse(savedNotes) : [];
-  });         
-
-  const [selectedNote, setSelectedNote] =
-    useState(null);
-
-  // Save notes to localStorage
   useEffect(() => {
-    localStorage.setItem(
-      "notes",
-      JSON.stringify(notes)
-    );
-  }, [notes]);
+    fetchNotes();
+  }, []);
+
+  async function fetchNotes() {
+    try {
+      const res = await axios.get("http://localhost:3000/notes");
+      setNotes(res.data);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-neutral-950 p-6">
-      
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Add Note */}
-        <div className="bg-zinc-900 border border-zinc-800 shadow-2xl rounded-3xl p-6 text-zinc-100">
-          <Addnote notes={notes} setNotes={setNotes}/>
+    <div className="min-h-screen bg-gray-100 py-8 px-5">
+      <div className="max-w-7xl mx-auto">
+
+        {/* Heading */}
+        <h1 className="text-3xl font-bold text-center text-gray-700 mb-8">
+          Notes Manager
+        </h1>
+
+        {/* Top Section */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          {/* Add Note */}
+          <div className="bg-white rounded-xl shadow-md p-5">
+            <Addnote notes={notes} setNotes={setNotes} />
+          </div>
+
+          {/* Favourite Notes */}
+          <div className="bg-white rounded-xl shadow-md p-5">
+            <Favnote notes={notes} />
+          </div>
+
         </div>
 
-        {/* Note List */}
-        <div className="bg-zinc-900 border border-zinc-800 shadow-2xl rounded-3xl p-6 text-zinc-100">
-          <Notelist notes={notes} setNotes={setNotes} setSelectedNote={setSelectedNote}/>
-        </div>
-
-        {/* Favourite Notes */}
-        <div className="bg-zinc-900 border border-zinc-800 shadow-2xl rounded-3xl p-6 text-zinc-100">
-          <Favnote notes={notes} />
+        {/* Bottom Section */}
+        <div className="bg-white rounded-xl shadow-md p-5 mt-6">
+          <Notelist
+            notes={notes}
+            setNotes={setNotes}
+            setSelectedNote={setSelectedNote}
+          />
         </div>
 
       </div>
 
-      {/* Edit Modal */}
+      {/* Edit Note */}
       {selectedNote && (
-        <EditNote selectedNote={selectedNote} notes={notes} setNotes={setNotes} setSelectedNote={setSelectedNote} />)}
+        <EditNote
+          selectedNote={selectedNote}
+          notes={notes}
+          setNotes={setNotes}
+          setSelectedNote={setSelectedNote}
+        />
+      )}
     </div>
   );
 }

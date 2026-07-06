@@ -1,3 +1,6 @@
+
+
+import axios from "axios";
 import { useState } from "react";
 
 export default function EditNote({
@@ -6,29 +9,20 @@ export default function EditNote({
   selectedNote,
   setSelectedNote,
 }) {
-  const [title, setTitle] = useState(
-    selectedNote.title
-  );
+  const [title, setTitle] = useState(selectedNote.title);
+  const [content, setContent] = useState(selectedNote.content);
+  const [category, setCategory] = useState(selectedNote.category);
+  const [theme, setTheme] = useState(selectedNote.theme);
+  const [error, setError] = useState("");
 
-  const [content, setContent] = useState(
-    selectedNote.content
-  );
+  async function updateNote() {
+    if (title.trim() === "") {
+      setError("Title is required");
+      return;
+    }
 
-  const [category, setCategory] =
-    useState(selectedNote.category);
-
-  const [theme, setTheme] = useState(
-    selectedNote.theme
-  );
-
-  const [error, setError] =
-    useState("");
-
-  function updateNote() {
     if (title.length > 100) {
-      setError(
-        "Title must be less than 100 characters"
-      );
+      setError("Maximum 100 characters allowed");
       return;
     }
 
@@ -37,197 +31,154 @@ export default function EditNote({
       return;
     }
 
-    const updatedNotes = notes.map(
-      (note) =>
-        note.id === selectedNote.id
-          ? {
-              ...note,
-              title,
-              content,
-              category,
-              theme,
-              updatedAt: new Date(),
-            }
-          : note
-    );
+    try {
+      const updatedNote = {
+        ...selectedNote,
+        title,
+        content,
+        category,
+        theme,
+        updatedAt: new Date().toISOString(),
+      };
 
-    setNotes(updatedNotes);
+      await axios.put(
+        `http://localhost:3000/notes/${selectedNote.id}`,
+        updatedNote
+      );
 
-    setSelectedNote(null);
+      const res = await axios.get("http://localhost:3000/notes");
+      setNotes(res.data);
+      setSelectedNote(null);
+    } catch (err) {
+      console.error(err);
+      setError("Unable to update note");
+    }
   }
 
+  const colors = [
+    { name: "red", class: "bg-red-400" },
+    { name: "green", class: "bg-green-400" },
+    { name: "yellow", class: "bg-yellow-400" },
+    { name: "blue", class: "bg-blue-400" },
+  ];
+
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      
-      <div className="bg-zinc-900 border border-zinc-800 shadow-2xl rounded-3xl p-6 w-full max-w-md space-y-5 text-zinc-100">
-        
-        {/* Heading */}
-        <div className="flex justify-between items-center">
-          
-          <h1 className="text-2xl font-bold">
-            Edit Note
-          </h1>
+    <div className="fixed inset-0 bg-gray-900/40 flex items-center justify-center p-5">
+
+      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6">
+
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-semibold text-gray-700">
+            Update Note
+          </h2>
 
           <button
-            onClick={() =>
-              setSelectedNote(null)
-            }
-            className="text-zinc-400 hover:text-white text-xl"
+            onClick={() => setSelectedNote(null)}
+            className="text-gray-500 hover:text-red-500 text-xl"
           >
             ✕
           </button>
-
         </div>
 
-        {/* Title */}
-        <div className="space-y-2">
-          
-          <div className="flex justify-between">
-            
-            <label className="text-sm uppercase tracking-widest text-zinc-400">
+        <div className="space-y-5">
+
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">
               Title
             </label>
 
-            <p className="text-xs text-zinc-500">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError("");
+              }}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-400 outline-none"
+            />
+
+            <p className="text-xs text-gray-400 text-right mt-1">
               {title.length}/100
             </p>
-
           </div>
 
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              setError("");
-            }}
-            placeholder="Title"
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3 outline-none focus:border-blue-500 transition"
-          />
-        </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">
+              Content
+            </label>
 
-        {/* Content */}
-        <div className="space-y-2">
-          
-          <label className="text-sm uppercase tracking-widest text-zinc-400">
-            Content
-          </label>
-
-          <textarea
-            value={content}
-            onChange={(e) => {
-              setContent(e.target.value);
-              setError("");
-            }}
-            placeholder="Content"
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3 h-32 resize-none outline-none focus:border-blue-500 transition"
-          />
-
-          {error && (
-            <p className="text-red-400 text-sm">
-              {error}
-            </p>
-          )}
-        </div>
-
-        {/* Category */}
-        <div className="space-y-2">
-          
-          <label className="text-sm uppercase tracking-widest text-zinc-400">
-            Category
-          </label>
-
-          <select
-            value={category}
-            onChange={(e) =>
-              setCategory(e.target.value)
-            }
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-3 outline-none focus:border-blue-500 transition"
-          >
-            <option value="">
-              Select Category
-            </option>
-
-            <option value="Study">
-              Study
-            </option>
-
-            <option value="Work">
-              Work
-            </option>
-
-            <option value="Personal">
-              Personal
-            </option>
-          </select>
-        </div>
-
-        {/* Theme */}
-        <div className="space-y-3">
-          
-          <h1 className="text-sm uppercase tracking-widest text-zinc-400">
-            Color Theme
-          </h1>
-
-          <div className="flex gap-4">
-            
-            <button
-              onClick={() =>
-                setTheme("red")
-              }
-              className={`w-10 h-10 rounded-full bg-red-500 border-4 transition hover:scale-110 ${
-                theme === "red"
-                  ? "border-white"
-                  : "border-zinc-700"
-              }`}
+            <textarea
+              value={content}
+              onChange={(e) => {
+                setContent(e.target.value);
+                setError("");
+              }}
+              rows={5}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 resize-none focus:ring-2 focus:ring-indigo-400 outline-none"
             />
 
-            <button
-              onClick={() =>
-                setTheme("green")
-              }
-              className={`w-10 h-10 rounded-full bg-green-500 border-4 transition hover:scale-110 ${
-                theme === "green"
-                  ? "border-white"
-                  : "border-zinc-700"
-              }`}
-            />
-
-            <button
-              onClick={() =>
-                setTheme("yellow")
-              }
-              className={`w-10 h-10 rounded-full bg-yellow-400 border-4 transition hover:scale-110 ${
-                theme === "yellow"
-                  ? "border-white"
-                  : "border-zinc-700"
-              }`}
-            />
-
+            {error && (
+              <p className="text-red-500 text-sm mt-2">
+                {error}
+              </p>
+            )}
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">
+              Category
+            </label>
+
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-400 outline-none"
+            >
+              <option value="">Choose Category</option>
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-2">
+              Theme
+            </label>
+
+            <div className="flex gap-3">
+              {colors.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => setTheme(item.name)}
+                  className={`w-9 h-9 rounded-lg border-2 ${item.class} ${
+                    theme === item.name
+                      ? "border-black"
+                      : "border-gray-300"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-between pt-4">
+            <button
+              onClick={() => setSelectedNote(null)}
+              className="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100"
+            >
+              Close
+            </button>
+
+            <button
+              onClick={updateNote}
+              className="px-6 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600"
+            >
+              Save Changes
+            </button>
+          </div>
+
         </div>
-
-        {/* Buttons */}
-        <div className="flex justify-end gap-3 pt-2">
-          
-          <button
-            onClick={() =>
-              setSelectedNote(null)
-            }
-            className="px-4 py-2 rounded-xl border border-zinc-700 hover:bg-zinc-800 transition"
-          >
-            Cancel
-          </button>
-
-          <button
-            onClick={updateNote}
-            className="bg-blue-600 hover:bg-blue-700 transition text-white px-5 py-2 rounded-xl font-medium"
-          >
-            Update
-          </button>
-
-        </div>
-
       </div>
     </div>
   );

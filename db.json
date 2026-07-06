@@ -1,0 +1,49 @@
+{
+  "notes": [
+    {
+      "title": "shamil",
+      "content": "muhamed",
+      "favorite": false,
+      "archived": false,
+      "category": "Work",
+      "theme": "red",
+      "createdAt": "2026-07-06T06:28:10.858Z",
+      "updatedAt": "2026-07-06T06:28:10.858Z",
+      "id": "Yzl65ZqhLE8"
+    },
+    {
+      "title": "hello world",
+      "content": "java script",
+      "favorite": false,
+      "archived": false,
+      "category": "Study",
+      "theme": "yellow",
+      "createdAt": "2026-07-06T06:28:29.760Z",
+      "updatedAt": "2026-07-06T06:28:29.760Z",
+      "id": "Eup0RL0mg2o"
+    },
+    {
+      "title": "shamil",
+      "content": "sdbhuds",
+      "category": "Personal",
+      "theme": "white",
+      "favorite": false,
+      "archived": false,
+      "createdAt": "2026-07-06T06:36:00.438Z",
+      "updatedAt": "2026-07-06T06:36:00.443Z",
+      "id": "KrSWSHyc-yE"
+    },
+    {
+      "title": "dskjhds",
+      "content": "mdsihuhygsd",
+      "category": "Study",
+      "theme": "white",
+      "favorite": false,
+      "archived": false,
+      "createdAt": "2026-07-06T06:39:14.284Z",
+      "updatedAt": "2026-07-06T06:39:14.288Z",
+      "id": "TgAeYq16avQ"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
